@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Englisch-Reisepass</title>
+<meta name="claude:search" content="Eine Englisch-Lern-App für die 6. Klasse: Sprechtrainer mit kurzen Dialogen, Grammatik-Quiz, Vokabeltrainer mit Karteikarten und Abfrage, kindgerechte Grammatik-Erklärungen mit Mini-Checks und ein Fortschritts-Pass mit Stempeln. Gestaltet wie ein Reisepass mit Florida-Farben: Meerblau, Sonnengelb und Koralle. Oberfläche auf Deutsch, Übungen auf Englisch.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5f80">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Englisch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* VOICE: freundlich, ermutigend, klar – für einen 11-Jährigen, nicht kindisch
+   IDEA: ein Englisch-Reisepass; jede Übung bringt einen Stempel (Unit 2: Florida)
+   PICTURE: der Pass mit Stempeln auf der Startseite; im Training die Chat-Szene selbst
+   COLOUR and TYPE: Meerblau dominant, Sand/Weiß, Sonnengelb + Koralle; Fredoka + Nunito
+   LAYOUT: eine Spalte bis 760px, Tab-Leiste unten auf dem Handy, oben ab Tablet */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4fbfd,#0a1d26);--card:light-dark(#ffffff,#11303d);--ink:light-dark(#0c2a36,#e8f6fa);--mute:light-dark(#4d6b76,#9cc0cc);
+--sea:light-dark(#0b5f80,#0e6f94);--sea2:light-dark(#0f86a8,#2aa7c9);--sun:#ffc93c;--coral:#f0544f;--ok:light-dark(#1d8a52,#4fd18d);--line:light-dark(#d5e8ee,#1f4a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:26px}h3{font-size:20px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+textarea{font:inherit;font-size:17px;width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink);resize:vertical;min-height:84px}
+header.top{background:var(--sea);color:#fff;padding:18px max(5vw,16px) 22px}
+header.top .row{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+header.top .brand{font-family:Fredoka;font-size:22px;font-weight:600}
+header.top .streak{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:99px;font-size:15px;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:20px max(4vw,14px)}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:800}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--sea2)}
+@media(min-width:800px){body{padding-bottom:0}nav.tabs{position:sticky;top:0;inset:auto;border:0;border-bottom:1px solid var(--line)}nav.tabs a{flex-direction:row;justify-content:center;font-size:15px;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.btn{background:var(--sea2);color:#fff;font-weight:800}
+.btn.alt{background:transparent;color:var(--sea2);border:2px solid var(--sea2)}
+.btn.sun{background:var(--sun);color:#3a2a00}
+.btn.coral{background:var(--coral);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:light-dark(#e3f3f8,#173f4f);color:var(--sea2)}
+/* Pass */
+.pass{background:linear-gradient(160deg,var(--sea) 0%,#083f57 100%);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.pass h1{color:#fff}.pass p{margin:.2em 0 1em;color:#cfeaf3}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.stamp{aspect-ratio:1;overflow-wrap:anywhere;hyphens:auto;border-radius:50%;border:3px dashed rgba(255,255,255,.35);display:grid;place-items:center;text-align:center;font-family:Fredoka;font-size:12px;line-height:1.1;padding:8px;color:rgba(255,255,255,.55)}
+.stamp{cursor:pointer;min-height:0}.stamp.got{border:3px solid var(--sun);color:var(--sun);transform:rotate(-8deg);background:rgba(255,201,60,.08)}
+.stamp.got:nth-child(2n){transform:rotate(6deg);border-color:#ff8e8a;color:#ff8e8a}
+.sunball{position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 40%,rgba(255,201,60,.25) 41% 60%,transparent 61%)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.tile{display:block;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:16px;width:100%}
+.tile b{font-family:Fredoka;font-size:19px;display:block;margin-bottom:2px}
+.tile.soon{opacity:.6;cursor:default}
+/* Dialog */
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;position:relative}
+.bub.them{background:light-dark(#e3f3f8,#173f4f);align-self:flex-start;border-bottom-left-radius:6px}
+.bub.me{background:var(--sea2);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.bub .who{font-size:12px;font-weight:800;opacity:.75;display:block}
+.say{display:inline-flex;align-items:center;gap:6px;background:transparent;color:inherit;min-height:36px;padding:4px 8px;margin-left:4px;font-size:14px;font-weight:800;border:1.5px solid currentColor;border-radius:99px;opacity:.85}
+.task{border-left:5px solid var(--sun);background:light-dark(#fff8e3,#2b2a17);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
+.mic{width:100%;font-size:19px;font-weight:800;background:var(--coral);color:#fff;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(240,84,79,.25)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.live{color:var(--mute);font-style:italic;min-height:1.5em}
+.fb{border-radius:16px;padding:14px;margin-top:12px;border:2px solid var(--line)}
+.fb.good{border-color:var(--ok)}.fb.try{border-color:var(--sun)}
+.stars{font-size:24px;letter-spacing:2px;color:var(--sun)}
+.better{font-weight:800}
+.hint{color:var(--mute);font-size:15px}
+/* Erklären */
+.topic h2{margin-bottom:.2em}
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0}
+.ex div{background:light-dark(#f0f8fb,#0f2a35);border-radius:12px;padding:8px 12px}
+.ex .de{display:block;color:var(--mute);font-size:14px}
+.rule{background:var(--sea);color:#fff;border-radius:14px;padding:12px 14px;font-weight:600}
+.trap{border-left:4px solid var(--coral);padding:4px 0 4px 12px;margin:8px 0}
+.q{margin:14px 0}.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.q .opts button{background:light-dark(#e3f3f8,#173f4f);color:var(--ink);font-weight:700}
+.q .opts button.r{background:var(--ok);color:#fff}.q .opts button.w{background:var(--coral);color:#fff}
+.ai{white-space:pre-wrap;background:light-dark(#fff8e3,#2b2a17);border-radius:14px;padding:12px 14px;margin-top:10px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--sea2)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:18px}summary{cursor:pointer;font-weight:800;color:var(--mute)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><span class="brand">Englisch-Reisepass</span><span class="streak" id="streak">Los geht's!</span></div></header>
+<nav class="tabs" id="tabs">
+  <a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</a>
+  <a href="#sprechen" data-v="sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sprechen</a>
+  <a href="#erklaeren" data-v="erklaeren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg>Erklären</a>
+  <a href="#vokabeln" data-v="vokabeln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Vokabeln</a>
+  <a href="#fortschritt" data-v="fortschritt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fortschritt</a>
+</nav>
+<main id="app"><p class="mute">Lädt …</p></main>
+
+<script>
+{
+// ---------- Inhalte (eigene Übungen zu den Themen, nicht aus dem Buch kopiert) ----------
+const TOPICS=[
+ {id:'be-pronouns',unit:'Kl. 5 · Unit 1',title:'be, Pronomen und my / your',short:'I am, you are, he is – my, your, his',
+  explain:'Das Verb be heißt „sein“. Es ändert sich je nach Person. Dazu brauchst du die Personalpronomen (I, you, he …) und die Besitzwörter (my, your, his …), wenn etwas jemandem gehört.',
+  rule:'I am (I\'m), you are, he / she / it is, we / you / they are. Verneinung: I\'m not, he isn\'t, they aren\'t. Besitz: my, your, his, her, its, our, your, their.',
+  ex:[['I\'m Tom and I\'m eleven.','Ich bin Tom und ich bin elf.'],['She isn\'t at home. She\'s at school.','Sie ist nicht zu Hause. Sie ist in der Schule.'],['This is my brother. His name is Tim.','Das ist mein Bruder. Sein Name ist Tim.']],
+  traps:['his = sein (bei einem Jungen), her = ihr (bei einem Mädchen): Anna and her dog.','their (ihr/e, mehrere) nicht mit there (dort) verwechseln.'],
+  check:[{q:'We ___ in class 5b.',o:['is','am','are'],a:2},{q:'Lisa likes ___ new bike.',o:['his','her','their'],a:1},{q:'Tom ___ not at home.',o:['are','is','am'],a:1}]},
+ {id:'there-is',unit:'Kl. 5 · Unit 1',title:'there is / there are und W-Fragen',short:'Es gibt … – Where? What? Who?',
+  explain:'Mit there is / there are sagst du, dass es etwas gibt oder dass etwas irgendwo ist: „In meinem Zimmer gibt es ein Bett.“ Mit Fragewörtern (what, where, who, when, how) stellst du W-Fragen.',
+  rule:'there is + ein Ding (Einzahl): There\'s a bed. there are + mehrere: There are two chairs. Frage: Is there …? Are there …? W-Frage: Fragewort + is/are: Where is my bag?',
+  ex:[['There\'s a big poster on the wall.','An der Wand hängt ein großes Poster.'],['There are 28 kids in my class.','In meiner Klasse sind 28 Kinder.'],['Where are my shoes? – Under the bed.','Wo sind meine Schuhe? – Unter dem Bett.']],
+  traps:['Bei mehreren Dingen: there ARE (nicht: there is two books).','„Es gibt“ heißt nicht „it gives“, sondern there is / there are.'],
+  check:[{q:'___ two cats in our garden.',o:['There is','There are','It gives'],a:1},{q:'___ is your birthday? – In May.',o:['When','Who','What'],a:0},{q:'___ a computer in your room?',o:['Are there','Is there','There is'],a:1}]},
+ {id:'have-got',unit:'Kl. 5 · Unit 2',title:'have got, a / an / the',short:'I\'ve got a dog – Artikel',
+  explain:'Mit have got sagst du, was du hast: Haustiere, Geschwister, Sachen. Dazu brauchst du die Artikel: a / an heißt „ein / eine“, the heißt „der / die / das“.',
+  rule:'I / you / we / they have got (\'ve got), he / she / it has got (\'s got). Verneinung: haven\'t got / hasn\'t got. Frage: Have you got …? Has she got …? a vor Konsonant-Laut (a dog), an vor Vokal-Laut (an apple, an hour).',
+  ex:[['I\'ve got a brother and a sister.','Ich habe einen Bruder und eine Schwester.'],['Has your friend got a pet? – Yes, she has.','Hat deine Freundin ein Haustier? – Ja.'],['She\'s got an orange cat.','Sie hat eine orange Katze.']],
+  traps:['he / she / it: HAS got (nicht: he have got).','an vor a, e, i, o, u als Laut: an egg, an idea – aber a uniform (Laut „ju“).'],
+  check:[{q:'My sister ___ got long hair.',o:['have','has','is'],a:1},{q:'I\'d like ___ apple, please.',o:['a','an','the'],a:1},{q:'___ you got a rabbit?',o:['Has','Do','Have'],a:2}]},
+ {id:'can-imperative',unit:'Kl. 5 · Unit 2',title:'can / can\'t und Befehlsform',short:'I can swim – Open your books!',
+  explain:'Mit can sagst du, was jemand kann oder darf. Mit der Befehlsform (Imperativ) sagst du jemandem, was er tun soll – wie die Lehrerin: „Open your books!“',
+  rule:'can + Grundform, für alle Personen gleich: I can, he can, they can. Verneinung: can\'t. Frage: Can you …? Befehl: Grundform am Satzanfang: Sit down! Verneinter Befehl: Don\'t + Grundform: Don\'t run!',
+  ex:[['I can swim, but I can\'t ski.','Ich kann schwimmen, aber nicht Ski fahren.'],['Can I go to the toilet, please?','Darf ich bitte auf die Toilette gehen?'],['Close the door, please. Don\'t be late!','Mach bitte die Tür zu. Komm nicht zu spät!']],
+  traps:['Kein -s bei can: he can play (nicht: he cans play, nicht: he can plays).','Kein to nach can: I can swim (nicht: I can to swim).'],
+  check:[{q:'My dad ___ cook very well.',o:['cans','can','can to'],a:1},{q:'___ talk in the library!',o:['Not','Don\'t','No'],a:1},{q:'Can she ___ the guitar?',o:['play','plays','to play'],a:0}]},
+ {id:'genitive-this',unit:'Kl. 5 · Unit 2',title:'s-Genitiv, this / that, these / those',short:'Tom\'s bike – this book, those shoes',
+  explain:'Mit dem s-Genitiv zeigst du, wem etwas gehört: Tom\'s bike = Toms Fahrrad. Mit this / that zeigst du auf Dinge: this = dies hier (nah), that = das da (weit weg). Bei mehreren: these und those.',
+  rule:'Person + \'s: my sister\'s room. Mehrere Personen mit -s: my parents\' car. Bei Dingen oft of: the end of the film. Nah: this (1) / these (mehrere). Weit: that (1) / those (mehrere).',
+  ex:[['This is Emma\'s phone.','Das ist Emmas Handy.'],['These shoes are new, but those are old.','Diese Schuhe hier sind neu, aber die da sind alt.'],['The name of the street is Baker Street.','Der Name der Straße ist Baker Street.']],
+  traps:['Den Apostroph nicht vergessen: Tom\'s (nicht: Toms).','this / that nur für EIN Ding: these books (nicht: this books).'],
+  check:[{q:'That\'s my ___ room.',o:['brothers','brother\'s','brother'],a:1},{q:'Look at ___ birds over there!',o:['this','these','those'],a:2},{q:'___ pen here is mine.',o:['This','These','Those'],a:0}]},
+ {id:'present-simple',unit:'Kl. 5 · Unit 3',title:'Simple present',short:'Was immer oder regelmäßig passiert',
+  explain:'Das simple present benutzt du für Dinge, die immer wieder passieren: Gewohnheiten, Hobbys, Stundenplan, Tatsachen. Signalwörter: always, usually, often, sometimes, never, every day.',
+  rule:'Bei he / she / it kommt ein -s ans Verb: he plays, she watches, it goes. Fragen und Verneinung mit do / does: Does she like pizza? I don\'t like cats.',
+  ex:[['I play football every Saturday.','Ich spiele jeden Samstag Fußball.'],['My sister watches TV after school.','Meine Schwester sieht nach der Schule fern.'],['Does Tom live in Munich? – No, he doesn\'t.','Wohnt Tom in München? – Nein.']],
+  traps:['Nach does steht das Verb OHNE -s: Does he play? (nicht: Does he plays?)','he / she / it – das „s“ muss mit! Merksatz: „He, she, it – das s muss mit.“'],
+  check:[{q:'My dad ___ to work by bike.',o:['go','goes','going'],a:1},{q:'___ you like swimming?',o:['Do','Does','Are'],a:0},{q:'She doesn\'t ___ coffee.',o:['drinks','drink','drinking'],a:1}]},
+ {id:'frequency',unit:'Kl. 5 · Unit 3',title:'Häufigkeitsadverbien und Satzstellung',short:'always, usually, often, sometimes, never',
+  explain:'Mit Wörtern wie always oder never sagst du, wie oft etwas passiert. Wichtig ist, wo sie im Satz stehen. Und: Die englische Satzstellung ist fast immer S – V – O: Subjekt, Verb, Objekt.',
+  rule:'Satzstellung: Subjekt – Verb – Objekt – Ort – Zeit: I play football in the park on Fridays. Häufigkeitswörter stehen VOR dem Vollverb (I often play), aber NACH am / is / are (She is always late).',
+  ex:[['I always have breakfast at seven.','Ich frühstücke immer um sieben.'],['My dad never watches football.','Mein Vater schaut nie Fußball.'],['We are usually at home on Sundays.','Sonntags sind wir meistens zu Hause.']],
+  traps:['Nicht wie im Deutschen: I often play (nicht: I play often football).','Ort vor Zeit: at school on Monday (nicht: on Monday at school am Satzende).'],
+  check:[{q:'Which is right?',o:['I go often swimming.','I often go swimming.','Often I swimming go.'],a:1},{q:'Which is right?',o:['She is always happy.','She always is happy.','Always she happy is.'],a:0},{q:'Which is right?',o:['We play in the garden football.','We play football in the garden.','We football play in the garden.'],a:1}]},
+ {id:'do-does',unit:'Kl. 5 · Unit 4',title:'Fragen und Verneinung mit do / does',short:'Do you …? – I don\'t …',
+  explain:'Im simple present brauchst du für Fragen und Verneinungen ein Helferverb: do oder does. Das Hauptverb steht dann in der Grundform. Auf Ja/Nein-Fragen antwortet man gern mit Kurzantworten.',
+  rule:'Frage: Do I / you / we / they …? Does he / she / it …? Verneinung: don\'t / doesn\'t + Grundform. Kurzantwort: Yes, I do. / No, she doesn\'t. W-Frage: Where do you live? What does he like?',
+  ex:[['Do you like pizza? – Yes, I do.','Magst du Pizza? – Ja.'],['My brother doesn\'t play tennis.','Mein Bruder spielt kein Tennis.'],['When does the film start?','Wann fängt der Film an?']],
+  traps:['Das -s wandert zu does: Does he live …? (nicht: Does he lives …?)','Bei be braucht man kein do: Are you tired? (nicht: Do you are tired?)'],
+  check:[{q:'___ your mum work in Munich?',o:['Do','Does','Is'],a:1},{q:'They ___ go to school on Saturdays.',o:['don\'t','doesn\'t','aren\'t'],a:0},{q:'Does Lisa like dogs? – No, she ___.',o:['don\'t','isn\'t','doesn\'t'],a:2}]},
+ {id:'object-pronouns',unit:'Kl. 5 · Unit 4',title:'Objektpronomen',short:'me, you, him, her, it, us, them',
+  explain:'Wenn eine Person oder Sache nicht handelt, sondern etwas „abbekommt“, brauchst du die Objektform: „Er hilft MIR“ = He helps ME. Im Deutschen wären das „mich / mir, dich / dir …“.',
+  rule:'I → me, you → you, he → him, she → her, it → it, we → us, they → them. Sie stehen nach dem Verb oder nach Präpositionen: Come with us! I like him.',
+  ex:[['Can you help me, please?','Kannst du mir bitte helfen?'],['I like Emma. I often play with her.','Ich mag Emma. Ich spiele oft mit ihr.'],['Where are my keys? I can\'t find them.','Wo sind meine Schlüssel? Ich finde sie nicht.']],
+  traps:['Nach dem Verb kein I / he / they: She likes him (nicht: She likes he).','them für Personen UND Dinge in der Mehrzahl.'],
+  check:[{q:'Tom is nice. I like ___.',o:['he','him','his'],a:1},{q:'Can you come with ___?',o:['we','our','us'],a:2},{q:'These are my books. Don\'t take ___!',o:['them','they','their'],a:0}]},
+ {id:'present-progressive',unit:'Kl. 5 · Unit 5',title:'Present progressive',short:'Was gerade jetzt passiert',
+  explain:'Das present progressive zeigt: Das passiert genau jetzt, in diesem Moment. Stell dir vor, du machst ein Foto – was siehst du gerade? Signalwörter: now, at the moment, Look!, Listen!',
+  rule:'am / is / are + Verb mit -ing: I am reading. She is playing. They are eating.',
+  ex:[['Look! The dog is jumping into the pool.','Schau! Der Hund springt gerade in den Pool.'],['I\'m doing my homework at the moment.','Ich mache gerade meine Hausaufgaben.'],['What are you doing? – I\'m listening to music.','Was machst du gerade? – Ich höre Musik.']],
+  traps:['Das am / is / are nicht vergessen: She is reading (nicht: She reading).','Rechtschreibung: swim → swimming, make → making, sit → sitting.'],
+  check:[{q:'Listen! The baby ___.',o:['cries','is crying','cry'],a:1},{q:'We ___ a film right now.',o:['are watching','watch','is watching'],a:0},{q:'What ___ Sam doing?',o:['are','does','is'],a:2}]},
+ {id:'simple-vs-progressive',unit:'Kl. 5 · Unit 5',title:'Simple present oder present progressive?',short:'every day oder right now?',
+  explain:'Beide Zeiten sind Gegenwart, aber mit Unterschied: simple present = passiert immer wieder (Gewohnheit). present progressive = passiert gerade jetzt. Die Signalwörter helfen dir beim Entscheiden.',
+  rule:'Gewohnheit (every day, usually, often, never) → simple present: I usually walk to school. Jetzt (now, at the moment, Look!, Listen!) → present progressive: Today I\'m going by bus.',
+  ex:[['I usually wear jeans, but today I\'m wearing a suit.','Normalerweise trage ich Jeans, aber heute einen Anzug.'],['Mum works in an office. Right now she\'s having lunch.','Mama arbeitet im Büro. Gerade isst sie zu Mittag.'],['Listen! Someone is playing the piano.','Hör mal! Jemand spielt Klavier.']],
+  traps:['Erst Signalwort suchen, dann Zeit wählen.','Manche Verben fast nie mit -ing: like, love, know, want: I like it (nicht: I\'m liking it).'],
+  check:[{q:'Look! Ben ___ a tree.',o:['climbs','is climbing','climb'],a:1},{q:'We ___ pizza every Friday.',o:['are eating','eat','eats'],a:1},{q:'At the moment I ___ a book.',o:['read','am reading','reads'],a:1}]},
+ {id:'some-any',unit:'Kl. 5 · Unit 5',title:'some / any, much / many',short:'some apples, any milk? – how much / how many',
+  explain:'Mit some und any sprichst du über Mengen, wenn die genaue Zahl egal ist („etwas, einige“). Mit much und many fragst du nach Mengen: Zählbares (Äpfel) oder Nicht-Zählbares (Milch)?',
+  rule:'some in positiven Sätzen: I\'ve got some apples. any in Fragen und Verneinung: Have you got any milk? We haven\'t got any bread. Angebote/Bitten mit some: Would you like some tea? many + zählbar (many apples), much + nicht zählbar (much milk), a lot of für beides.',
+  ex:[['Can I have some water, please?','Kann ich bitte etwas Wasser haben?'],['There isn\'t any cheese in the fridge.','Es ist kein Käse im Kühlschrank.'],['How many bananas do we need? How much juice?','Wie viele Bananen brauchen wir? Wie viel Saft?']],
+  traps:['not any = kein: I haven\'t got any money.','money, water, bread sind nicht zählbar: much money (nicht: many moneys).'],
+  check:[{q:'Are there ___ shops near here?',o:['some','any','much'],a:1},{q:'How ___ sugar do you want?',o:['many','much','any'],a:1},{q:'I\'d like ___ grapes, please.',o:['some','any','much'],a:0}]},
+ {id:'modals',unit:'Kl. 5 · Unit 6',title:'must, mustn\'t, needn\'t',short:'müssen, nicht dürfen, nicht müssen',
+  explain:'Diese Wörter sagen, was Pflicht ist oder verboten. Aufpassen: mustn\'t heißt NICHT „nicht müssen“, sondern „nicht dürfen“! „Nicht müssen“ heißt needn\'t.',
+  rule:'must + Grundform = müssen: You must be home at six. mustn\'t = nicht dürfen: You mustn\'t eat in class. needn\'t = nicht müssen, nicht brauchen: You needn\'t bring a present.',
+  ex:[['I must do my homework now.','Ich muss jetzt meine Hausaufgaben machen.'],['You mustn\'t use your phone in the test.','Im Test darfst du dein Handy nicht benutzen.'],['It\'s Saturday – we needn\'t get up early.','Es ist Samstag – wir müssen nicht früh aufstehen.']],
+  traps:['Falscher Freund: mustn\'t ≠ „muss nicht“! Es heißt „darf nicht“.','Kein -s und kein to: She must go (nicht: she musts to go).'],
+  check:[{q:'You ___ swim here. It\'s dangerous!',o:['needn\'t','mustn\'t','must'],a:1},{q:'We have lots of food. You ___ buy more.',o:['needn\'t','mustn\'t','must'],a:0},{q:'I ___ clean my room before the party.',o:['must','mustn\'t','needn\'t'],a:0}]},
+ {id:'simple-past',unit:'Kl. 5 · Unit 6',title:'Simple past',short:'Was in der Vergangenheit passiert ist',
+  explain:'Mit dem simple past erzählst du, was früher passiert und schon vorbei ist: gestern, letzte Woche, im Urlaub. Signalwörter: yesterday, last week, two days ago, in 2020.',
+  rule:'Regelmäßige Verben bekommen -ed: play → played. Unregelmäßige musst du lernen: go → went, see → saw, have → had. Fragen und Verneinung mit did + Grundform: Did you see it? I didn\'t go.',
+  ex:[['Yesterday I visited my grandma.','Gestern habe ich meine Oma besucht.'],['We went to the zoo last Sunday.','Wir sind letzten Sonntag in den Zoo gegangen.'],['Did you have fun? – Yes, I did.','Hattest du Spaß? – Ja.']],
+  traps:['Nach did kommt die Grundform: Did you go? (nicht: Did you went?)','Liste der unregelmäßigen Verben im Buch hinten benutzen!'],
+  check:[{q:'Last summer we ___ to Italy.',o:['go','went','goed'],a:1},{q:'___ you see the match yesterday?',o:['Do','Did','Were'],a:1},{q:'I didn\'t ___ my homework.',o:['finish','finished','finishing'],a:0}]},
+ {id:'going-to',unit:'Kl. 6 · Unit 1',title:'going-to future',short:'Pläne und Absichten',
+  explain:'Mit going to sagst du, was du vorhast – etwas, das du schon geplant hast. Außerdem, wenn man schon sieht, dass gleich etwas passiert: Look at the clouds! It\'s going to rain.',
+  rule:'am / is / are + going to + Grundform: I\'m going to visit my cousin. Are you going to play? She isn\'t going to come.',
+  ex:[['I\'m going to play tennis on Saturday.','Ich werde am Samstag Tennis spielen (ist geplant).'],['What are you going to do after school?','Was hast du nach der Schule vor?'],['Look at the clouds! It\'s going to rain.','Schau die Wolken an! Gleich regnet es.']],
+  traps:['am / is / are nicht vergessen: I am going to … (nicht: I going to …).','Nach going to kommt die Grundform: going to play (nicht: going to plays).'],
+  check:[{q:'We ___ going to visit London.',o:['is','are','am'],a:1},{q:'Is she going ___ a cake?',o:['bake','to bake','baking'],a:1},{q:'I\'m not going ___ TV tonight.',o:['to watch','watch','watching'],a:0}]},
+ {id:'question-tags',unit:'Kl. 6 · Unit 1',title:'Question tags',short:'… , isn\'t it? – Frageanhängsel',
+  explain:'Ein question tag ist wie das deutsche „…, oder?“ oder „…, nicht wahr?“ am Satzende. Man will eine Bestätigung. Ist der Satz positiv, ist das Anhängsel negativ – und umgekehrt.',
+  rule:'Positiver Satz → negatives Anhängsel: It\'s hot, isn\'t it? Negativer Satz → positives Anhängsel: You aren\'t tired, are you? Ohne Hilfsverb nimmst du do / does / did: You like pizza, don\'t you?',
+  ex:[['Florida is great, isn\'t it?','Florida ist toll, oder?'],['You can swim, can\'t you?','Du kannst schwimmen, oder?'],['Tom played well, didn\'t he?','Tom hat gut gespielt, oder?']],
+  traps:['Das Anhängsel nimmt das Pronomen: Anna is nice, isn\'t SHE? (nicht: isn\'t Anna?)','Achtung: I am late, aren\'t I?'],
+  check:[{q:'You like football, ___?',o:['don\'t you','do you','aren\'t you'],a:0},{q:'It isn\'t cold, ___?',o:['isn\'t it','is it','does it'],a:1},{q:'Lisa went home, ___?',o:['didn\'t she','did she','doesn\'t she'],a:0}]},
+ {id:'question-prep',unit:'Kl. 6 · Unit 1',title:'Fragen mit Präpositionen',short:'Who are you talking to?',
+  explain:'Im Englischen steht die Präposition (to, about, for, with …) bei Fragen meistens am ENDE. Im Deutschen steht sie vorne: „Mit wem redest du?“ – Englisch: Who are you talking to?',
+  rule:'Fragewort + Frage + Präposition am Ende: What are you looking at? Who did you go with? What is the film about?',
+  ex:[['Who are you waiting for?','Auf wen wartest du?'],['What are you talking about?','Worüber redest du?'],['Where are you from?','Woher kommst du?']],
+  traps:['Nicht wörtlich übersetzen: „Mit wem …“ ist NICHT „With who …“, sondern „Who … with?“','Die Präposition nicht vergessen: Who are you listening TO?'],
+  check:[{q:'What are you looking ___?',o:['at','on','to'],a:0},{q:'Who did you go to the cinema ___?',o:['with','for','at'],a:0},{q:'What is the book ___?',o:['about','of','with'],a:0}]},
+ {id:'comparison',unit:'Kl. 6 · Unit 2',title:'Steigerung von Adjektiven',short:'big – bigger – the biggest',
+  explain:'Wenn du Dinge vergleichst, steigerst du Adjektive – wie im Deutschen „groß, größer, am größten“. Kurze Wörter bekommen -er / -est, lange Wörter bekommen more / most.',
+  rule:'Kurz: hot → hotter → the hottest, nice → nicer → the nicest, happy → happier → the happiest. Lang: interesting → more interesting → the most interesting. Unregelmäßig: good → better → the best, bad → worse → the worst.',
+  ex:[['Florida is hotter than Bavaria.','Florida ist heißer als Bayern.'],['This is the most beautiful beach in Florida.','Das ist der schönste Strand in Florida.'],['My test was better than last time.','Mein Test war besser als letztes Mal.']],
+  traps:['Nie doppelt steigern: more bigger ist falsch – nur bigger.','Doppelter Buchstabe nach kurzem Vokal: big → bigger, hot → hottest.'],
+  check:[{q:'Miami is ___ than Munich.',o:['hoter','hotter','more hot'],a:1},{q:'This is the ___ film I know.',o:['most exciting','excitingest','more exciting'],a:0},{q:'My cold is ___ today than yesterday.',o:['badder','worse','worst'],a:1}]},
+ {id:'than-asas',unit:'Kl. 6 · Unit 2',title:'than und as … as',short:'bigger than / as big as',
+  explain:'Mit than vergleichst du zwei Dinge, die unterschiedlich sind („als“). Mit as … as sagst du, dass zwei Dinge gleich sind („so … wie“). Mit not as … as sagst du „nicht so … wie“.',
+  rule:'Komparativ + than: An alligator is longer than a cat. as + Grundform + as: Tom is as tall as Ben. not as … as: A bike isn\'t as fast as a car.',
+  ex:[['The sea is warmer than the lake.','Das Meer ist wärmer als der See.'],['My bag is as heavy as yours.','Meine Tasche ist so schwer wie deine.'],['Orlando isn\'t as big as New York.','Orlando ist nicht so groß wie New York.']],
+  traps:['„als“ heißt hier than, NICHT then und NICHT as: bigger than.','Bei as … as bleibt das Adjektiv in der Grundform: as big as (nicht: as bigger as).'],
+  check:[{q:'A plane is faster ___ a train.',o:['then','as','than'],a:2},{q:'My brother is as ___ as my dad.',o:['tall','taller','tallest'],a:0},{q:'Winter in Florida isn\'t ___ cold as in Bavaria.',o:['so','as','than'],a:1}]},
+ {id:'relative',unit:'Kl. 6 · Unit 2',title:'Relativsätze (who, which, that, whose)',short:'Der Junge, der …',
+  explain:'Mit einem Relativsatz sagst du genauer, welche Person oder Sache du meinst – wie „der, die, das“ im Deutschen: „Das ist der Junge, der neben mir sitzt.“',
+  rule:'who → Personen. which → Dinge und Tiere. that → Personen UND Dinge. whose → wessen (Besitz): the girl whose dog is black.',
+  ex:[['That\'s the boy who sits next to me.','Das ist der Junge, der neben mir sitzt.'],['I like films which are funny.','Ich mag Filme, die lustig sind.'],['She\'s the girl whose brother is in my class.','Sie ist das Mädchen, dessen Bruder in meiner Klasse ist.']],
+  traps:['Für Dinge NICHT who: the bike which / that I bought.','whose ist nicht „who\'s“ (= who is)!'],
+  check:[{q:'The teacher ___ helps us is nice.',o:['which','who','whose'],a:1},{q:'This is the phone ___ I got for my birthday.',o:['who','whose','that'],a:2},{q:'He\'s the boy ___ mum is a doctor.',o:['who','whose','which'],a:1}]}
+];
+const STAMP={'be-pronouns':'be & my','there-is':'there is','have-got':'have got','can-imperative':'can','genitive-this':'Tom\'s & this','present-simple':'Simple present','frequency':'always & often','do-does':'do / does','object-pronouns':'me, him, her','present-progressive':'Present progr.','simple-vs-progressive':'Jetzt oder immer?','some-any':'some / any','modals':'must','simple-past':'Simple past','going-to':'going to','question-tags':'Question tags','question-prep':'Who … with?','comparison':'big – bigger','than-asas':'than / as … as','relative':'who / which'};
+const TMAP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+
+const DIALOGS=[
+ {id:'d-firstday',title:'Erster Tag in der Sprachschule',topic:'have-got',scene:'Du bist in London in einer Sprachschule. Olivia setzt sich neben dich.',who:'Olivia',
+  turns:[
+   {them:'Hi! I\'m Olivia. What\'s your name and how old are you?',task:'Sag deinen Namen und wie alt du bist.',hint:'I\'m … and I\'m … years old.',model:'I\'m Tom and I\'m eleven years old.',need:[/\b(i'm|i am|my name is)\b/i]},
+   {them:'Have you got any brothers or sisters?',task:'Sag, dass du einen Bruder hast (oder was für dich stimmt).',hint:'I\'ve got … / I haven\'t got …',model:'Yes, I\'ve got a brother.',need:[/(i've|i have|i haven't|i have not) got|\bi have\b/i]},
+   {them:'Cool. And has your brother got a pet?',task:'Antworte mit einer Kurzantwort und sag, was für ein Tier er hat.',hint:'Yes, he has. He\'s got … / No, he hasn\'t.',model:'Yes, he has. He\'s got a cat.',need:[/\b(he has|he hasn't|he has not|he's got)\b/i]},
+   {them:'I can play the guitar. What can you do?',task:'Sag, was du kannst und was du nicht kannst.',hint:'I can …, but I can\'t …',model:'I can play football, but I can\'t play the guitar.',need:[/\bi can\b/i]}]},
+ {id:'d-room',title:'Zeig mir dein Zimmer!',topic:'there-is',scene:'Videocall mit deiner Brieffreundin Emma. Sie will dein Zimmer sehen.',who:'Emma',
+  turns:[
+   {them:'Wow, show me your room! What\'s in it?',task:'Sag, dass es in deinem Zimmer ein Bett und einen Schreibtisch gibt.',hint:'There\'s a … and a …',model:'There\'s a bed and a desk in my room.',need:[/there('s| is)/i,/bed/i]},
+   {them:'Are there any posters on the wall?',task:'Sag, dass es zwei Poster gibt.',hint:'Yes, there are …',model:'Yes, there are two posters on the wall.',need:[/there are/i]},
+   {them:'Who is the boy on that poster?',task:'Sag, dass das dein Lieblings-Fußballspieler ist (benutze This is / That\'s).',hint:'That\'s my favourite …',model:'That\'s my favourite football player.',need:[/\b(that's|that is|this is|he's|he is)\b/i]},
+   {them:'And whose bag is that on the floor?',task:'Sag, dass es die Tasche deiner Schwester ist (s-Genitiv).',hint:'It\'s my sister\'s …',model:'It\'s my sister\'s bag.',need:[/sister's|brother's|mum's|dad's|\w+'s bag/i]}]},
+ {id:'d-hobbies',title:'Hobbys und Freizeit',topic:'do-does',scene:'Leo aus Tampa fragt dich nach deiner Freizeit.',who:'Leo',
+  turns:[
+   {them:'Do you play any sports?',task:'Antworte mit Kurzantwort und sag, welchen Sport du machst.',hint:'Yes, I do. I play … / No, I don\'t.',model:'Yes, I do. I play football.',need:[/\b(yes,? i do|no,? i don't|no,? i do not)\b/i]},
+   {them:'Does your best friend play football too?',task:'Sag, dass er nicht Fußball spielt, sondern Tennis.',hint:'No, he doesn\'t. He plays …',model:'No, he doesn\'t. He plays tennis.',need:[/doesn't|does not/i,/plays/i]},
+   {them:'Do you often see your friends?',task:'Sag, wie oft du deine Freunde triffst (benutze ein Häufigkeitswort).',hint:'I usually / often / sometimes meet them …',model:'I usually meet them after school.',need:[/\b(always|usually|often|sometimes|never)\b/i]},
+   {them:'What about your grandma? Do you visit her?',task:'Sag, dass du sie jeden Sonntag besuchst (Objektpronomen!).',hint:'Yes, I visit her …',model:'Yes, I visit her every Sunday.',need:[/\bher\b/i,/visit|see/i]}]},
+ {id:'d-market',title:'Einkaufen auf dem Markt',topic:'some-any',scene:'Du kaufst für ein Picknick auf einem Markt in London ein.',who:'Market seller',
+  turns:[
+   {them:'Hello! Can I help you?',task:'Sag, dass du gerne ein paar Äpfel möchtest.',hint:'I\'d like some …, please.',model:'I\'d like some apples, please.',need:[/some/i,/apple/i]},
+   {them:'Here you are. Anything else?',task:'Frag, ob er auch Bananen hat.',hint:'Have you got any …?',model:'Have you got any bananas?',need:[/any/i,/banana/i]},
+   {them:'Sorry, we haven\'t got any bananas today. But the strawberries are great!',task:'Frag, wie viel die Erdbeeren kosten.',hint:'How much …?',model:'How much are the strawberries?',need:[/how much/i]},
+   {them:'Two pounds fifty. What are you doing with all this fruit?',task:'Sag, dass du gerade ein Picknick vorbereitest (present progressive).',hint:'I\'m making / preparing …',model:'I\'m making a picnic with my friends.',need:[/(i'm|i am) \w+ing/i]}]},
+ {id:'d-party',title:'Wir planen eine Party',topic:'modals',scene:'Du planst mit deiner Freundin Mia deine Geburtstagsparty.',who:'Mia',
+  turns:[
+   {them:'Your party is on Saturday! What must we do before?',task:'Sag, dass ihr Einladungen schreiben müsst.',hint:'We must …',model:'We must write the invitations.',need:[/\bmust\b/i,/invit/i]},
+   {them:'Do we need to buy a cake?',task:'Sag, dass ihr keinen kaufen müsst – deine Mama backt einen.',hint:'We needn\'t … My mum …',model:'We needn\'t buy a cake. My mum is going to bake one.',need:[/needn't|need not|don't need/i]},
+   {them:'Can the guests play in the garden?',task:'Sag, dass sie dort spielen dürfen, aber nicht auf die Blumen treten dürfen.',hint:'Yes, but they mustn\'t …',model:'Yes, but they mustn\'t walk on the flowers.',need:[/mustn't|must not/i]},
+   {them:'What did you do at your last party?',task:'Erzähl, was ihr letztes Jahr auf deiner Party gemacht habt (simple past).',hint:'We played … / We had …',model:'We played games and had a big cake.',need:[/\b(played|had|watched|went|ate|danced|did)\b/i]}]},
+ {id:'d-weekend',title:'Pläne fürs Wochenende',topic:'going-to',scene:'Du telefonierst mit deinem Freund Jayden aus Florida.',who:'Jayden',
+  turns:[
+   {them:'Hey! What are you going to do this weekend?',task:'Sag, dass du am Samstag Fußball spielen wirst.',hint:'I\'m going to …',model:'I\'m going to play football on Saturday.',need:[/going to/i,/football|soccer/i]},
+   {them:'Cool! And what about Sunday?',task:'Sag, dass du am Sonntag deine Oma besuchen wirst.',hint:'On Sunday I\'m going to …',model:'On Sunday I\'m going to visit my grandma.',need:[/going to/i,/visit|see/i,/grand/i]},
+   {them:'Nice. I\'m going to the beach with my family.',task:'Frag ihn, ob er schwimmen gehen wird.',hint:'Are you going to …?',model:'Are you going to swim in the sea?',need:[/are you going to/i,/swim/i]}]},
+ {id:'d-florida',title:'Florida oder Bayern?',topic:'comparison',scene:'Mia aus Orlando will wissen, wie es in Bayern ist.',who:'Mia',
+  turns:[
+   {them:'Is it hot in Bavaria in December?',task:'Sag, dass es in Bayern kälter ist als in Florida.',hint:'Bavaria is … than …',model:'No, Bavaria is colder than Florida.',need:[/colder/i,/than/i]},
+   {them:'Our beaches are really big. Are there big lakes in Bavaria?',task:'Sag, dass der Chiemsee der größte See in Bayern ist.',hint:'… is the biggest …',model:'Yes, Lake Chiemsee is the biggest lake in Bavaria.',need:[/biggest|largest/i]},
+   {them:'Is Munich as big as Orlando?',task:'Sag, dass Orlando nicht so groß ist wie München.',hint:'Orlando isn\'t as … as …',model:'Orlando isn\'t as big as Munich.',need:[/(isn't|is not) as (big|large)/i,/as/i]},
+   {them:'What do you think is better – snow or sun?',task:'Sag, was du besser findest, und warum. Benutze better.',hint:'I think … is better because …',model:'I think snow is better because I love skiing.',need:[/better/i]}]},
+ {id:'d-meet',title:'Neu in der Klasse',topic:'present-simple',scene:'Ein neuer Austauschschüler, Leo, sitzt neben dir.',who:'Leo',
+  turns:[
+   {them:'Hi, I\'m Leo. I\'m from Tampa. Where are you from?',task:'Sag, woher du kommst und wo du wohnst.',hint:'I\'m from … I live in …',model:'I\'m from Germany. I live in a small town near Munich.',need:[/\b(i'm|i am) from|\bi live\b/i]},
+   {them:'What do you usually do after school?',task:'Erzähl, was du normalerweise nach der Schule machst (simple present).',hint:'I usually …',model:'I usually do my homework and then I play computer games.',need:[/\bi (usually |often |always |sometimes )?(do|play|go|meet|watch|read|ride|listen)/i]},
+   {them:'I love basketball. Who do you play football with?',task:'Sag, mit wem du Fußball spielst.',hint:'I play football with …',model:'I play football with my friends from school.',need:[/with/i]},
+   {them:'Our teacher is really nice.',task:'Stimm zu und häng ein question tag an.',hint:'Yes, she is nice, … ?',model:'Yes, she\'s really nice, isn\'t she?',need:[/isn't (she|he)|is(n't| not) (she|he)/i]}]},
+ {id:'d-yesterday',title:'Was hast du gestern gemacht?',topic:'simple-past',scene:'Deine Brieffreundin Emma schreibt per Video-Call.',who:'Emma',
+  turns:[
+   {them:'Hi! What did you do yesterday?',task:'Erzähl, dass du gestern mit Freunden schwimmen warst.',hint:'Yesterday I went …',model:'Yesterday I went swimming with my friends.',need:[/went/i,/swim/i]},
+   {them:'Sounds fun! Did you eat anything nice?',task:'Sag, dass du Pizza gegessen hast.',hint:'Yes, I ate …',model:'Yes, I ate a big pizza.',need:[/\bate\b|\bhad\b/i,/pizza/i]},
+   {them:'I watched a film with my dad.',task:'Frag, ob der Film gut war.',hint:'Was the film …?',model:'Was the film good?',need:[/\bwas (the|it)\b|\bdid you like\b/i]}]},
+ {id:'d-now',title:'Was machst du gerade?',topic:'present-progressive',scene:'Dein Cousin ruft an, während alle zu Hause beschäftigt sind.',who:'Cousin Ben',
+  turns:[
+   {them:'Hi! What are you doing right now?',task:'Sag, dass du gerade deine Englisch-Hausaufgaben machst.',hint:'I\'m doing …',model:'I\'m doing my English homework.',need:[/(i'm|i am) doing/i,/homework/i]},
+   {them:'And what is your sister doing?',task:'Sag, dass deine Schwester gerade fernsieht.',hint:'She\'s watching …',model:'She\'s watching TV.',need:[/(she's|she is) watching/i]},
+   {them:'Where are your parents?',task:'Sag, dass sie gerade in der Küche kochen.',hint:'They\'re cooking …',model:'They\'re cooking in the kitchen.',need:[/(they're|they are) cooking/i]}]},
+ {id:'d-who',title:'Wer ist das auf dem Foto?',topic:'relative',scene:'Du zeigst Jayden ein Klassenfoto.',who:'Jayden',
+  turns:[
+   {them:'Who\'s the boy with the red cap?',task:'Sag, das ist der Junge, der neben dir sitzt.',hint:'That\'s the boy who …',model:'That\'s the boy who sits next to me.',need:[/\b(who|that)\b/i,/sits?|next to/i]},
+   {them:'And the girl with the dog?',task:'Sag, das ist das Mädchen, deren Hund Rex heißt.',hint:'She\'s the girl whose …',model:'She\'s the girl whose dog is called Rex.',need:[/whose/i]},
+   {them:'What\'s that big building?',task:'Sag, das ist das Museum, das du am liebsten magst.',hint:'That\'s the museum which / that …',model:'That\'s the museum which I like best.',need:[/\b(which|that)\b/i]}]},
+ {id:'d-hotel',title:'Ankunft im Hotel in Miami',topic:'than-asas',scene:'Du kommst mit deiner Familie an der Hotelrezeption an.',who:'Receptionist',
+  turns:[
+   {them:'Welcome to Miami! How was your flight?',task:'Sag, dass der Flug länger war als gedacht, aber okay.',hint:'It was longer than …',model:'It was longer than I thought, but it was okay.',need:[/longer/i,/than/i]},
+   {them:'Here are your keys. Your room is on the fifth floor. Any questions?',task:'Frag, wo der Pool ist.',hint:'Where is …?',model:'Where is the pool, please?',need:[/where/i,/pool/i]},
+   {them:'Next to the restaurant. The sea is very warm today!',task:'Sag, dass das Meer wärmer ist als der See bei dir zu Hause.',hint:'The sea is warmer than …',model:'The sea is warmer than the lake at home.',need:[/warmer/i,/than/i]}]}
+];
+
+// ---------- Zustand ----------
+const KEY='englisch-pass-v1';const NKEY='englisch-pass-name';
+const NAME=()=>{try{return localStorage.getItem(NKEY)||''}catch(e){return''}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={v:1,updated:0,topics:{},dialogs:{},days:[],speaks:0,vocab:{},own:[]};
+try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.v===1)S=l}catch(e){}
+let dbReady=false,db=null,docRef=null,dict=null,tts=null,sample=null,saveT=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function touchDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-120)}}
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(()=>{if(docRef&&dbReady)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},1200);renderStreak()}
+function streak(){let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days.includes(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===today()){d.setDate(d.getDate()-1)}else break}return n}
+function renderStreak(){const n=streak();document.getElementById('streak').textContent=n?n+(n===1?' Tag':' Tage')+' in Folge':'Los geht\'s!'}
+function topicPct(id){const t=S.topics[id];if(!t||!t.total)return 0;return Math.round(100*t.right/t.total)}
+function stampGot(id){const t=S.topics[id];return t&&t.right>=3&&topicPct(id)>=70}
+function dialogStars(id){return(S.dialogs[id]||{}).best||0}
+
+// ---------- Sprache ----------
+const VDEF={src:'',name:'',claude:'airy',rate:.85};
+function vset(){return Object.assign({},VDEF,S.voice||{})}
+function gbVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]GB/i.test(v.lang))}catch(e){return[]}}
+function rankVoice(v){const n=v.name;return /maisie/i.test(n)?0:/libby|sonia|ryan|google uk english female/i.test(n)?1:/natural|online|google/i.test(n)?2:/female/i.test(n)?3:4}
+function bestGb(){return gbVoices().sort((a,b)=>rankVoice(a)-rankVoice(b))[0]||null}
+function speak(text){
+ const v=vset();const src=v.src||(bestGb()?'device':(tts?'claude':'device'));
+ if(src==='claude'&&tts){tts.speak(text,{language:'en-GB',voice:v.claude,rate:v.rate}).catch(()=>deviceSpeak(text,v));return}
+ deviceSpeak(text,v)}
+function deviceSpeak(text,v){try{const u=new SpeechSynthesisUtterance(text);const vs=gbVoices();u.voice=vs.find(x=>x.name===v.name)||bestGb()||null;u.lang='en-GB';u.rate=v.rate;u.pitch=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{if(view==='sprechen')drawVoice()}}catch(e){}
+function voiceHtml(){return`<details class="card" id="vcard"><summary>Stimme einstellen</summary><div id="vbox"></div></details>`}
+function drawVoice(){const box=document.getElementById('vbox');if(!box)return;const v=vset(),gb=gbVoices().sort((a,b)=>rankVoice(a)-rankVoice(b));
+ const cur=v.src||(gb.length?'device':(tts?'claude':'device'));const curName=v.name||(gb[0]&&gb[0].name)||'';
+ const opts=[...gb.map(x=>({k:'device|'+x.name,l:'Britisch: '+x.name.replace(/Microsoft |Google | - English \(United Kingdom\)| Online \(Natural\)/g,'')})),...(tts?['airy','glassy','rounded','buttery'].map(c=>({k:'claude|'+c,l:'Claude-Stimme „'+c+'“ (britisch gesprochen)'})):[])];
+ const sel=cur==='claude'?'claude|'+v.claude:'device|'+curName;
+ box.innerHTML=opts.length?`<p class="small mute">Wähl die Stimme, die du am besten verstehst. Britische Stimmen kommen von deinem Gerät, deshalb sieht die Liste auf Handy und Tablet unterschiedlich aus.</p>
+ <label class="small" for="vsel">Stimme</label><select id="vsel" style="width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)">${opts.map(o=>`<option value="${esc(o.k)}" ${o.k===sel?'selected':''}>${esc(o.l)}</option>`).join('')}</select>
+ <label class="small" for="vrate" style="display:block;margin-top:10px">Tempo: <b id="vrl">${v.rate<.8?'langsam':v.rate<.95?'etwas langsamer':'normal'}</b></label><input type="range" id="vrate" min="0.7" max="1" step="0.05" value="${v.rate}" style="width:100%">
+ <div class="btns"><button class="btn sun" id="vtest">Probe hören</button></div>`:'<p class="small mute">Auf diesem Gerät gibt es keine Sprachausgabe.</p>';
+ const q=id=>document.getElementById(id);if(!q('vsel'))return;
+ q('vsel').onchange=e=>{const [src,n]=e.target.value.split('|');S.voice=Object.assign(vset(),src==='claude'?{src,claude:n}:{src,name:n});save()};
+ q('vrate').oninput=e=>{S.voice=Object.assign(vset(),{rate:+e.target.value});q('vrl').textContent=S.voice.rate<.8?'langsam':S.voice.rate<.95?'etwas langsamer':'normal'};
+ q('vrate').onchange=()=>save();
+ q('vtest').onclick=()=>speak('Hi'+(NAME()?' '+NAME():'')+'! This is how I sound. Is it easy to understand me?')}
+
+// ---------- Ansichten ----------
+const app=document.getElementById('app');
+let view='start',param=null;
+function go(v){location.hash=v}
+function route(){const h=(location.hash||'#start').slice(1);const m=h.match(/^(thema|dialog|vset)-(.+)$/);const v=m?m[1]:h,p=m?m[2]:null;
+ view=v;param=p;const tab={quiz:'start',thema:'erklaeren',dialog:'sprechen',vset:'vokabeln',vlearn:'vokabeln'}[v]||v;document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===tab));
+ stopMic();
+ ({start:renderStart,sprechen:renderSpeakList,dialog:renderDialog,erklaeren:renderTopics,thema:renderTopic,vokabeln:renderVocab,quiz:renderQuiz,vset:renderVset,fortschritt:renderProgress}[v]||renderStart)();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+function goHash(h){if(location.hash===h)route();else location.hash=h}
+document.getElementById('tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();route()}});
+
+function renderStart(){
+ const got=TOPICS.filter(t=>stampGot(t.id)).length;
+ const due=allWords().filter(isDue).length;
+ app.innerHTML=`<h1 style="margin-top:4px">Hi${NAME()?' '+esc(NAME()):''}!</h1><p class="mute" style="margin-top:-4px">Was möchtest du heute üben?</p>
+ <div class="grid2" style="margin-top:8px">
+  <button class="tile" data-go="sprechen"><b>Sprechtrainer</b><span class="mute">Kurze Gespräche auf Englisch. Du sprichst, ich gebe dir Feedback.</span></button>
+  <button class="tile" data-go="quiz"><span class="pill">Neu</span><b>Grammatik-Quiz</b><span class="mute">10 gemischte Fragen zu allen Themen.</span></button>
+  <button class="tile" data-go="vokabeln">${due?`<span class="pill">${due} fällig</span>`:''}<b>Vokabeltrainer</b><span class="mute">Karteikarten und Abfrage zu allen Units – auch mit eigenen Wörtern.</span></button>
+  <button class="tile" data-go="erklaeren"><b>Erklär's mir!</b><span class="mute">Du verstehst etwas nicht? Hier wird jede Regel einfach erklärt.</span></button>
+ </div>
+ <section class="pass" style="margin-top:18px"><div class="sunball"></div><h2 style="color:#fff">Dein Reisepass</h2><p>${got?`${got} von ${TOPICS.length} Stempeln gesammelt. Weiter so!`:'Für jedes Grammatik-Thema gibt es einen Stempel: schaff mindestens 3 richtige Antworten und 70 %.'}</p>
+ <div class="stamps">${TOPICS.map(t=>`<button class="stamp ${stampGot(t.id)?'got':''}" data-st="${t.id}" style="background:none;font:inherit;font-family:Fredoka;font-size:12px">${esc(STAMP[t.id]||t.title)}</button>`).join('')}</div></section>
+ <details><summary>Einstellungen und Info für Eltern</summary>
+ <label class="small" for="nm" style="display:block;margin-top:8px">Dein Vorname (bleibt nur auf diesem Gerät):</label>
+ <div class="btns" style="margin-top:4px"><input id="nm" maxlength="20" autocomplete="off" style="flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)" value="${esc(NAME())}"><button class="btn alt" id="nmok">Speichern</button></div>
+ <p class="small mute">Übungen sind selbst geschrieben, passend zu den Themen von Green Line 1 Bayern (ganze 5. Klasse) und Green Line 2 Bayern (6. Klasse bis Unit 2), keine Kopien aus dem Buch. Die Stimme kommt vom Gerät (am besten eine britische Stimme in den Einstellungen wählen). Das Mikrofon geht in Chrome auf Android und in Safari auf iPad/iPhone; sonst die Antwort tippen oder die Diktier-Taste der Tastatur nutzen. Antworten prüft die App über Schlüsselwörter. Der Fortschritt wird nur auf diesem Gerät gespeichert (Sicherung siehe „Fortschritt“). Die App funktioniert nach dem ersten Öffnen auch offline.</p></details>`;
+ {const nb=document.getElementById('nmok');if(nb)nb.onclick=()=>{try{localStorage.setItem(NKEY,document.getElementById('nm').value.trim().slice(0,20))}catch(e){}route()}}
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go('thema-'+b.dataset.st))}
+
+function renderSpeakList(){
+ app.innerHTML=`<h1>Sprechtrainer</h1><p class="mute">Hör zu, was dein Gesprächspartner sagt, und antworte auf Englisch. Tipp auf das Mikrofon und sprich – oder tipp deine Antwort ein.</p>${voiceHtml()}
+ ${[['Kl. 6','6. Klasse (Green Line 2)'],['Kl. 5','Wiederholung 5. Klasse (Green Line 1)']].map(([k,h])=>`<h3 style="margin-top:20px">${h}</h3>`+DIALOGS.filter(d=>TMAP[d.topic].unit.startsWith(k)).map(d=>{const t=TMAP[d.topic],s=dialogStars(d.id);return`<button class="tile card" data-d="${d.id}"><span class="pill">${esc(t.unit)} · ${esc(t.title)}</span><b style="margin-top:6px">${esc(d.title)}</b><span class="mute">${esc(d.scene)}</span><div class="stars small" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div></button>`}).join('')).join('')}`;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('dialog-'+b.dataset.d));drawVoice()}
+
+// Dialog-Zustand
+let D=null;
+function renderDialog(){
+ const d=DIALOGS.find(x=>x.id===param);if(!d)return renderSpeakList();
+ D={d,i:0,log:[],scores:[]};drawDialog()}
+function drawDialog(){
+ const {d,i,log}=D,t=TMAP[d.topic],turn=d.turns[i],done=i>=d.turns.length;
+ app.innerHTML=`<p><a href="#sprechen" class="small">← Alle Gespräche</a></p><h2>${esc(d.title)}</h2><p class="mute">${esc(d.scene)}</p>
+ <div class="chat">${log.map(m=>`<div class="bub ${m.me?'me':'them'}"><span class="who">${m.me?'Du':esc(d.who)}</span>${esc(m.text)}</div>`).join('')}
+ ${done?'':`<div class="bub them"><span class="who">${esc(d.who)}</span>${esc(turn.them)} <button class="say" id="hear" aria-label="Anhören">▶ Hören</button></div>`}</div>
+ ${done?finishHtml():`<div class="task"><b>Deine Aufgabe (${i+1}/${d.turns.length}):</b> ${esc(turn.task)}<div class="hint" id="hintbox"></div></div>
+ <button class="mic ${dict?'':'hidden'}" id="mic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tippen und sprechen</span></button>
+ <div class="live" id="live"></div>
+ <label class="small mute" for="ans">${dict?'Das hast du gesagt (du kannst es auch ändern):':'Schreib deine Antwort auf Englisch:'}</label>
+ <textarea id="ans" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Deine Antwort auf Englisch …"></textarea>
+ <div class="btns"><button class="btn" id="check">Prüfen</button><button class="btn alt" id="hint">Hilfestellung</button><button class="btn alt" id="explain">Regel erklären</button></div>
+ <div id="fb"></div>`}`;
+ const $=id=>document.getElementById(id);
+ if(done){$('again').onclick=()=>{D={d,i:0,log:[],scores:[]};drawDialog()};$('list').onclick=()=>go('sprechen');$('rule')&&($('rule').onclick=()=>go('thema-'+t.id));return}
+ $('hear').onclick=()=>speak(turn.them);
+ let hs=0;$('hint').onclick=()=>{hs++;const hb=$('hintbox');if(hs===1){hb.textContent='Hilfe 1: Denk an „'+t.title+'“ ('+t.short+').';$('hint').textContent='Mehr Hilfe'}else{hb.textContent='Hilfe 1: Denk an „'+t.title+'“. Hilfe 2: So kannst du anfangen: '+turn.hint;$('hint').disabled=true;$('hint').classList.add('hidden')}};
+ $('explain').onclick=()=>go('thema-'+t.id);
+ $('mic').onclick=toggleMic;
+ $('check').onclick=()=>checkAnswer();$('ans').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checkAnswer()}};
+}
+function finishHtml(){const tot=D.scores.reduce((a,b)=>a+b,0),max=D.d.turns.length*3,stars=Math.max(1,Math.round(3*tot/max));
+ return`<div class="card"><h3>Gespräch geschafft!</h3><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${stars===3?'Super gesprochen!':stars===2?'Gut gemacht! Mit etwas Übung wird es perfekt.':'Guter Anfang! Schau dir die Regel nochmal an und versuch es erneut.'}</p>
+ <div class="btns"><button class="btn" id="again">Nochmal</button><button class="btn alt" id="list">Anderes Gespräch</button>${stars<3?'<button class="btn sun" id="rule">Regel ansehen</button>':''}</div></div>`}
+
+// Mikrofon
+let listening=false;
+function toggleMic(){
+ if(!dict)return;
+ if(listening){dict.stop().catch(()=>{});return}
+ dict.start().catch(e=>{const r=e&&e.code||e&&e.message||'';setMic(false);const l=document.getElementById('live');if(l)l.textContent=r==='not_granted'?'Mikrofon nicht erlaubt – du kannst die Antwort eintippen.':'Mikrofon ging gerade nicht. Versuch es nochmal oder tippe.'})}
+function setMic(on){listening=on;const m=document.getElementById('mic'),l=document.getElementById('micl');if(m)m.classList.toggle('on',on);if(l)l.textContent=on?'Ich höre zu … (tippen zum Stoppen)':'Tippen und sprechen'}
+function stopMic(){if(listening&&dict)dict.stop().catch(()=>{})}
+
+function localCheck(turn,ans){const ok=turn.need.every(r=>r.test(ans));return{stars:ok?3:(turn.need.some(r=>r.test(ans))?1:0),lob:ok?'Prima, das passt!':'Fast! Da fehlt noch etwas.',tipp:ok?'':'Achte auf: '+turn.hint,besser:turn.model}}
+async function checkAnswer(){
+ const {d,i}=D,turn=d.turns[i],t=TMAP[d.topic];
+ const ansEl=document.getElementById('ans'),fb=document.getElementById('fb');
+ if(document.getElementById('check').disabled)return;const ans=ansEl.value.trim();if(!ans){fb.innerHTML='<p class="hint">Sag oder schreib zuerst etwas.</p>';return}
+ stopMic();document.getElementById('check').disabled=true;
+ fb.innerHTML='<p class="mute">Ich schaue mir deine Antwort an …</p>';
+ let r=null;
+ if(sample){try{
+  r=await sample.json(`Du bist ein freundlicher, geduldiger Englischlehrer für ein Kind der 6. Klasse Gymnasium in Bayern (Lehrwerk Green Line 2 Bayern, aktuell Unit 2; Stoff der 5. Klasse aus Green Line 1 sitzt noch nicht überall).
+Gesprächssituation: ${d.scene}
+Gesprächspartner sagt: "${turn.them}"
+Aufgabe: ${turn.task}
+Grammatik-Schwerpunkt: ${t.title} – ${t.rule}
+Beispiel-Antwort: "${turn.model}"
+Das Kind hat geantwortet (evtl. per Spracherkennung, Groß-/Kleinschreibung und Satzzeichen ignorieren): "${ans}"
+Bewerte: Erfüllt die Antwort die Aufgabe, und ist die Grammatik richtig (besonders der Schwerpunkt)? Andere richtige Lösungen als die Beispiel-Antwort sind genauso gut.
+Antworte NUR mit JSON: {"stars":0-3,"lob":"1 kurzer ermutigender Satz auf Deutsch","tipp":"wenn ein Fehler: 1-2 kurze Sätze auf Deutsch, welcher Fehler und welche Regel, kindgerecht; sonst leer","besser":"korrigierte englische Version seiner Antwort (oder seine Antwort, wenn richtig)"}`,{modelTier:'quick'});
+  if(!r||typeof r.stars!=='number')r=null}catch(e){if(e&&e.code==='not_granted')sample=null;r=null}}
+ if(!r)r=localCheck(turn,ans);
+ const s=Math.max(0,Math.min(3,Math.round(r.stars)));
+ D.pending={ans,s};
+ fb.innerHTML=`<div class="fb ${s>=2?'good':'try'}"><div class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div><p></p><p class="tp"></p><p>Besser so: <span class="better"></span> <button class="say" id="hearb">▶ Hören</button></p>
+ <div class="btns"><button class="btn" id="next">${s>=2?'Weiter':'Trotzdem weiter'}</button>${s<2?'<button class="btn alt" id="retry">Nochmal versuchen</button>':''}</div></div>`;
+ fb.querySelector('p').textContent=r.lob||'';fb.querySelector('.tp').textContent=r.tipp||'';fb.querySelector('.better').textContent=r.besser||turn.model;
+ document.getElementById('hearb').onclick=()=>speak(r.besser||turn.model);
+ document.getElementById('next').onclick=()=>{D.log.push({me:0,text:turn.them},{me:1,text:ans});D.scores.push(s);D.i++;S.speaks++;touchDay();
+  const tp=S.topics[t.id]||(S.topics[t.id]={right:0,total:0});tp.total++;if(s>=2)tp.right++;
+  if(D.i>=d.turns.length){const tot=D.scores.reduce((a,b)=>a+b,0),st=Math.max(1,Math.round(3*tot/(d.turns.length*3)));const o=S.dialogs[d.id]||(S.dialogs[d.id]={best:0,done:0});o.best=Math.max(o.best,st);o.done++}
+  save();drawDialog()};
+ document.getElementById('next').focus();const rt=document.getElementById('retry');if(rt)rt.onclick=()=>{document.getElementById('check').disabled=false;fb.innerHTML='';ansEl.value='';ansEl.focus()};
+}
+
+// Vokabeltrainer (eigene Wortlisten passend zu den Unit-Themen, nicht die Buchlisten)
+const VSETS=[
+ {id:'k5u1',unit:'Kl. 5 · Unit 1',title:'Schule und ich',w:'classroom=Klassenzimmer;teacher=Lehrer / Lehrerin;pupil=Schüler / Schülerin;school bag=Schultasche;pencil case=Federmäppchen;ruler=Lineal;rubber=Radiergummi;exercise book=Heft;board=Tafel;homework=Hausaufgaben;break=Pause;subject=Schulfach;timetable=Stundenplan;friend=Freund / Freundin;new=neu;to spell=buchstabieren;to listen=zuhören;to look at=anschauen;favourite=Lieblings-;name=Name'},
+ {id:'k5u2',unit:'Kl. 5 · Unit 2',title:'Zuhause, Familie, Tiere',w:'house=Haus;flat=Wohnung;kitchen=Küche;bedroom=Schlafzimmer;bathroom=Badezimmer;living room=Wohnzimmer;garden=Garten;stairs=Treppe;pet=Haustier;rabbit=Kaninchen;guinea pig=Meerschweinchen;budgie=Wellensittich;hobby=Hobby;to ride a bike=Fahrrad fahren;to collect=sammeln;to dance=tanzen;uncle=Onkel;aunt=Tante;cousin=Cousin / Cousine;grandparents=Großeltern'},
+ {id:'k5u3',unit:'Kl. 5 · Unit 3',title:'Mein Tag und die Uhrzeit',w:'to get up=aufstehen;to wash=sich waschen;to brush your teeth=sich die Zähne putzen;to get dressed=sich anziehen;breakfast=Frühstück;lunch=Mittagessen;dinner=Abendessen;to go to bed=ins Bett gehen;early=früh;late=spät;always=immer;usually=normalerweise, meistens;often=oft;sometimes=manchmal;never=nie;quarter past=Viertel nach;half past=halb (… Uhr);o\'clock=Uhr (volle Stunde);every day=jeden Tag;weekend=Wochenende'},
+ {id:'k5u4',unit:'Kl. 5 · Unit 4',title:'Freizeit und Stadt',w:'free time=Freizeit;to meet=treffen;club=Verein, AG;swimming pool=Schwimmbad;cinema=Kino;library=Bücherei;station=Bahnhof;street=Straße;shop=Geschäft, Laden;to play the drums=Schlagzeug spielen;match=Spiel (Sport);team=Mannschaft;to win=gewinnen;to lose=verlieren;ticket=Fahrkarte, Eintrittskarte;to wait for=warten auf;to ask=fragen;to answer=antworten;boring=langweilig;together=zusammen'},
+ {id:'k5u5',unit:'Kl. 5 · Unit 5',title:'Einkaufen, Essen, Kleidung',w:'to buy=kaufen;to sell=verkaufen;money=Geld;price=Preis;cheap=billig;expensive=teuer;market=Markt;clothes=Kleidung;trousers=Hose;shoes=Schuhe;jacket=Jacke;to try on=anprobieren;bread=Brot;cheese=Käse;vegetables=Gemüse;fruit=Obst;bottle=Flasche;How much is it?=Wie viel kostet es?;to phone=anrufen;hungry=hungrig'},
+ {id:'k5u6',unit:'Kl. 5 · Unit 6',title:'Party und Feste',w:'birthday=Geburtstag;invitation=Einladung;to invite=einladen;present=Geschenk;cake=Kuchen, Torte;candle=Kerze;guest=Gast;to celebrate=feiern;to decorate=schmücken;game=Spiel;yesterday=gestern;last week=letzte Woche;ago=vor (zeitlich);month=Monat;year=Jahr;to bring=bringen, mitbringen;surprise=Überraschung;to be allowed to=dürfen;must=müssen;fun=Spaß'},
+ {id:'k6u1',unit:'Kl. 6 · Unit 1',title:'Freunde, Gefühle, Stadt und Land',w:'best friend=bester Freund / beste Freundin;to argue=streiten;to help=helfen;happy=glücklich, froh;sad=traurig;angry=wütend;worried=besorgt;nervous=nervös;scared=verängstigt;excited=aufgeregt (vor Freude);bored=gelangweilt;proud=stolz;city=Großstadt;countryside=Land (ländliche Gegend);village=Dorf;noisy=laut;quiet=ruhig, leise;plan=Plan;to be going to=vorhaben;feeling=Gefühl'},
+ {id:'k6u2',unit:'Kl. 6 · Unit 2',title:'Reisen und Florida',w:'holiday=Urlaub, Ferien;to travel=reisen;journey=Reise, Fahrt;flight=Flug;plane=Flugzeug;airport=Flughafen;suitcase=Koffer;passport=Reisepass;beach=Strand;sea=Meer;coast=Küste;island=Insel;sunny=sonnig;storm=Sturm, Unwetter;sights=Sehenswürdigkeiten;to visit=besuchen, besichtigen;dangerous=gefährlich;famous=berühmt;message=Nachricht;than=als (beim Vergleich)'}
+];
+const parseW=(id,w)=>w.split(';').map(x=>{const i=x.indexOf('=');return{en:x.slice(0,i).trim(),de:x.slice(i+1).trim(),k:id+':'+x.slice(0,i).trim()}});
+VSETS.forEach(v=>v.words=parseW(v.id,v.w));
+function ownWords(){return(S.own||[]).map(o=>({en:o.en,de:o.de,k:'own:'+o.en}))}
+function setWords(id){if(id==='own')return ownWords();if(id==='due')return allWords().filter(isDue);const v=VSETS.find(x=>x.id===id);return v?v.words:[]}
+function allWords(){return[...VSETS.flatMap(v=>v.words),...ownWords()]}
+const BOXDAYS=[0,1,2,4,7,14];
+function vstate(k){return(S.vocab||{})[k]||null}
+function isDue(w){const s=vstate(w.k);return s&&s[1]<=today()&&s[0]<5}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function grade(w,ok){S.vocab=S.vocab||{};const s=vstate(w.k)||[0,today()];const b=ok?Math.min(5,s[0]+1):1;S.vocab[w.k]=[b,addDays(ok?BOXDAYS[b]:0)];touchDay();save()}
+function known(ws){return ws.filter(w=>{const s=vstate(w.k);return s&&s[0]>=3}).length}
+const norm=x=>x.toLowerCase().replace(/[’`´]/g,"'").replace(/\(.*?\)/g,'').replace(/[.!?,;:]/g,' ').replace(/^\s*(to|the|a|an)\s+/,'').replace(/\s+/g,' ').trim();
+function alts(x){return x.split(/\s*[\/,]\s*/).map(norm).filter(Boolean)}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function judge(ans,target){const a=norm(ans);if(!a)return 0;const al=alts(target).concat([norm(target)]);if(al.includes(a))return 2;return al.some(t=>t.length>4&&lev(a,t)<=1)?1:0}
+
+function renderVocab(){
+ const due=allWords().filter(isDue).length,all=allWords();
+ app.innerHTML=`<h1>Vokabeltrainer</h1><p class="mute">Lern die Wörter mit Karteikarten und lass dich abfragen. Was du kannst, kommt später zur Wiederholung wieder.</p>
+ <div class="card" style="background:var(--sea);color:#fff;border:0"><h3 style="color:#fff">Heute wiederholen</h3><p style="margin:.2em 0">${due?due+' Wörter warten auf dich.':'Gerade nichts fällig. Lern neue Wörter!'}</p>${due?'<div class="btns"><button class="btn sun" data-vs="due" data-m="quiz">Jetzt wiederholen</button></div>':''}<p class="small" style="opacity:.85;margin-bottom:0">${known(all)} von ${all.length} Wörtern sitzen schon gut.</p></div>
+ ${[['Kl. 6','6. Klasse (Green Line 2)'],['Kl. 5','5. Klasse (Green Line 1)']].map(([k,h])=>`<h3 style="margin-top:20px">${h}</h3>`+VSETS.filter(v=>v.unit.startsWith(k)).map(setTile).join('')).join('')}
+ <h3 style="margin-top:20px">Meine Vokabeln</h3>${setTile({id:'own',unit:'Aus dem Buch oder Heft',title:'Eigene Vokabeln',words:ownWords()})}`;
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go('vset-'+b.dataset.v));
+ app.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>startLearn(b.dataset.vs,b.dataset.m))}
+function setTile(v){const n=v.words.length,kn=known(v.words);return`<button class="tile card" data-v="${v.id}"><span class="pill">${esc(v.unit)}</span><b style="margin-top:6px">${esc(v.title)}</b><span class="mute small">${n} Wörter · ${kn} sitzen</span><div class="bar" style="margin-top:8px"><i style="width:${n?Math.round(100*kn/n):0}%"></i></div></button>`}
+
+function renderVset(){
+ const id=param,v=id==='own'?{id:'own',unit:'Aus dem Buch oder Heft',title:'Eigene Vokabeln'}:VSETS.find(x=>x.id===id);if(!v)return renderVocab();
+ const ws=setWords(id);
+ app.innerHTML=`<p><a href="#vokabeln" class="small">← Alle Wortlisten</a></p><span class="pill">${esc(v.unit)}</span><h2 style="margin-top:6px">${esc(v.title)}</h2>
+ ${ws.length?`<div class="grid2" style="margin-top:8px"><button class="tile" data-m="cards"><b>Karteikarten</b><span class="mute">Wort ansehen, umdrehen, ehrlich sagen, ob du es wusstest.</span></button>
+ <button class="tile" data-m="quiz"><b>Abfrage Deutsch → Englisch</b><span class="mute">Du schreibst oder sprichst das englische Wort.</span></button>
+ <button class="tile" data-m="quizr"><b>Abfrage Englisch → Deutsch</b><span class="mute">Du hörst oder liest das englische Wort und sagst, was es heißt.</span></button></div>`:''}
+ ${id==='own'?ownForm():''}
+ <div class="card" style="margin-top:16px"><h3>Alle Wörter</h3>${ws.length?ws.map((w,i)=>{const s=vstate(w.k);return`<div class="prow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) ${id==='own'?'auto':'60px'}"><span><b>${esc(w.en)}</b> <button class="say" data-say="${i}" aria-label="Anhören">▶</button></span><span class="mute">${esc(w.de)}</span>${id==='own'?`<button class="btn alt" style="min-height:36px;padding:4px 10px" data-del="${i}">Löschen</button>`:`<span class="small">${s?'●'.repeat(s[0])+'○'.repeat(5-s[0]):'neu'}</span>`}</div>`}).join(''):'<p class="mute">Noch keine Wörter.</p>'}</div>`;
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startLearn(id,b.dataset.m));
+ app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(ws[+b.dataset.say].en));
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.own.splice(+b.dataset.del,1);save();renderVset()});
+ const add=document.getElementById('ownadd');if(add)add.onclick=()=>{const t=document.getElementById('owntxt').value;let n=0;S.own=S.own||[];
+  t.split('\n').forEach(l=>{const m=l.split(/\s*(?:=|–|-|:|\t)\s*/);if(m.length>=2&&m[0].trim()&&m[1].trim()){const en=m[0].trim().slice(0,60),de=m.slice(1).join(' ').trim().slice(0,80);if(!S.own.some(o=>o.en===en)){S.own.push({en,de});n++}}});
+  if(n){save();renderVset()}else document.getElementById('ownmsg').textContent='Schreib pro Zeile: englisches Wort = deutsches Wort'}}
+function ownForm(){return`<div class="card" style="margin-top:16px"><h3>Wörter eintragen</h3><p class="small mute">Schreib die Vokabeln aus dem Buch oder Heft ab, eine pro Zeile: <b>englisch = deutsch</b></p>
+ <textarea id="owntxt" placeholder="beach = Strand&#10;to travel = reisen"></textarea><div class="btns"><button class="btn" id="ownadd">Hinzufügen</button></div><p class="hint" id="ownmsg"></p></div>`}
+
+let L=null;
+function pickSession(ws){const sc=w=>{const s=vstate(w.k);return!s?1:isDue(w)?0:2+s[0]};return ws.map(w=>[sc(w)+Math.random()*.9,w]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1])}
+function startLearn(id,mode){const ws=setWords(id);if(!ws.length)return;L={id,mode,q:pickSession(ws),i:0,right:0,wrong:[],retry:false};drawLearn()}
+function drawLearn(){
+ const {q,i,mode}=L;const back=L.id==='due'?'#vokabeln':'#vset-'+L.id;
+ if(i>=q.length){if(L.wrong.length&&!L.retry){L.q=L.wrong;L.wrong=[];L.i=0;L.retry=true;app.innerHTML=`<div class="card"><h3>Gleich nochmal!</h3><p>Die Wörter, die noch nicht saßen, kommen jetzt ein zweites Mal.</p><div class="btns"><button class="btn" id="go">Weiter</button></div></div>`;document.getElementById('go').onclick=drawLearn;return}
+  app.innerHTML=`<div class="card"><h3>Runde geschafft!</h3><p>${L.right} richtige Antworten. ${L.right>=8?'Klasse!':'Übung macht den Meister – die schwierigen Wörter kommen bald wieder.'}</p><div class="btns"><button class="btn" id="again">Nächste Runde</button><button class="btn alt" id="bk">Zurück</button></div></div>`;
+  document.getElementById('again').onclick=()=>startLearn(L.id,L.mode);document.getElementById('bk').onclick=()=>goHash(back);return}
+ const w=q[i],rev=mode==='quizr',ask=rev?w.en:w.de,sol=rev?w.de:w.en;setTimeout(()=>{const b=document.getElementById('bk0');if(b)b.onclick=e=>{e.preventDefault();goHash(back)}});
+ const head=`<p><a href="${back}" class="small" id="bk0">← Beenden</a> <span class="small mute" style="float:right">${i+1} / ${q.length}${L.retry?' · Wiederholung':''}</span></p>`;
+ if(mode==='cards'){
+  app.innerHTML=head+`<div class="card" style="text-align:center;padding:36px 18px"><p class="small mute" style="margin:0">Englisch</p><h2 style="font-size:34px">${esc(w.en)}</h2><button class="say" id="hear">▶ Hören</button>
+  <div id="backside" class="hidden" style="margin-top:22px;border-top:2px dashed var(--line);padding-top:18px"><p class="small mute" style="margin:0">Deutsch</p><h2>${esc(w.de)}</h2></div></div>
+  <div class="btns" id="flipbox"><button class="btn" id="flip" style="flex:1">Umdrehen</button></div>
+  <div class="btns hidden" id="rate"><button class="btn coral" id="no" style="flex:1">Noch nicht</button><button class="btn" id="yes" style="flex:1;background:var(--ok)">Wusste ich</button></div>${aiBox()}`;
+  const $=id=>document.getElementById(id);$('hear').onclick=()=>speak(w.en);
+  $('flip').onclick=()=>{$('backside').classList.remove('hidden');$('flipbox').classList.add('hidden');$('rate').classList.remove('hidden');showAi(w)};
+  $('yes').onclick=()=>{grade(w,true);L.right++;L.i++;drawLearn()};$('no').onclick=()=>{grade(w,false);L.wrong.push(w);L.i++;drawLearn()};return}
+ app.innerHTML=head+`<div class="card" style="text-align:center;padding:30px 18px"><p class="small mute" style="margin:0">${rev?'Was heißt auf Deutsch:':'Wie heißt auf Englisch:'}</p><h2 style="font-size:32px">${esc(ask)}</h2>${rev?'<button class="say" id="hear">▶ Hören</button>':''}<div class="hint" id="vh"></div></div>
+ <button class="mic ${dict&&!rev?'':'hidden'}" id="mic" ${rev?'data-off="1"':''}><span id="micl">Tippen und sprechen</span></button><div class="live" id="live"></div>
+ <textarea id="ans" style="min-height:56px" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${rev?'Deutsch …':'Englisch …'}"></textarea>
+ <div class="btns"><button class="btn" id="check">Prüfen</button><button class="btn alt" id="help">Hilfestellung</button></div><div id="fb"></div>`;
+ const $=id=>document.getElementById(id);if(rev)$('hear').onclick=()=>speak(w.en);if(!rev)$('mic').onclick=toggleMic;
+ let hs=0;const first=alts(sol)[0]||sol;
+ $('help').onclick=()=>{hs++;if(hs===1){$('vh').textContent='Hilfe 1: '+first.length+' Buchstaben, fängt mit „'+first[0]+'“ an: '+first[0]+' '+first.slice(1).replace(/[^ ]/g,'_ ').trim();$('help').textContent='Mehr Hilfe'}else{const h=Math.ceil(first.length/2);$('vh').textContent='Hilfe 2: '+first.slice(0,h)+' '+first.slice(h).replace(/[^ ]/g,'_ ').trim();$('help').classList.add('hidden')}};
+ const ansEl=$('ans');ansEl.focus();ansEl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('check').click()}};
+ $('check').onclick=()=>{const a=ansEl.value.trim();if(!a){$('fb').innerHTML='<p class="hint">Schreib zuerst etwas.</p>';return}
+  stopMic();const r=judge(a,sol),ok=r>0&&hs<2;$('check').disabled=true;$('help').classList.add('hidden');
+  $('fb').innerHTML=`<div class="fb ${r?'good':'try'}"><p style="margin-top:0"><b>${r===2?'Richtig!':r===1?'Fast richtig – achte auf die Schreibweise.':'Leider nicht.'}</b> ${hs>=2&&r?'(Mit viel Hilfe – das Wort kommt bald nochmal.)':''}</p><p>Lösung: <span class="better"></span> <button class="say" id="hs">▶ Hören</button></p><div class="btns"><button class="btn" id="nx">Weiter</button></div></div>${aiBox()}`;
+  $('fb').querySelector('.better').textContent=rev?w.de:w.en;$('hs').onclick=()=>speak(w.en);
+  if(!rev||r===0)speak(w.en);grade(w,ok);if(ok)L.right++;else L.wrong.push(w);showAi(w);
+  $('nx').onclick=()=>{L.i++;drawLearn()};$('nx').focus()}}
+function aiBox(){return sample?`<div class="btns"><button class="btn alt" id="aib">Wort erklären</button></div><div id="aio"></div>`:''}
+function showAi(w){const b=document.getElementById('aib');if(!b||!sample)return;b.onclick=async()=>{b.disabled=true;const o=document.getElementById('aio');o.innerHTML='<div class="ai">Einen Moment …</div>';const box=o.firstChild;
+ try{const r=await sample(`Erkläre einem Kind (6. Klasse Gymnasium Bayern) das englische Wort "${w.en.slice(0,60)}" (deutsch: "${w.de.slice(0,80)}"). Gib 2 kurze, einfache englische Beispielsätze mit deutscher Übersetzung und eine lustige Merkhilfe auf Deutsch. Höchstens 70 Wörter, kein Markdown, keine Sternchen.`,{modelTier:'quick',onText:({text})=>{box.textContent=text}});box.textContent=r.text}
+ catch(e){box.textContent='Das hat gerade nicht geklappt.'}}}
+
+// Grammatik-Quiz (mischt die Mini-Check-Fragen aller Themen)
+let Q=null;
+function quizPool(k){return TOPICS.filter(t=>!k||t.unit.startsWith(k)).flatMap(t=>t.check.map(q=>({...q,t})))}
+function weakFirst(pool){return pool.map(x=>[topicPct(x.t.id)+(S.topics[x.t.id]?0:30)+Math.random()*60,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function renderQuiz(){
+ app.innerHTML=`<h1>Grammatik-Quiz</h1><p class="mute">10 gemischte Fragen. Themen, die dir noch schwerfallen, kommen öfter dran.</p>
+ <div class="grid2" style="margin-top:8px"><button class="tile" data-k="Kl. 6"><b>6. Klasse</b><span class="mute">Unit 1 und 2</span></button><button class="tile" data-k="Kl. 5"><b>5. Klasse</b><span class="mute">Alles aus Green Line 1</span></button><button class="tile" data-k=""><b>Alles gemischt</b><span class="mute">5. und 6. Klasse</span></button></div>`;
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{Q={k:b.dataset.k,q:weakFirst(quizPool(b.dataset.k)).slice(0,10),i:0,right:0,miss:{}};drawQuiz()})}
+function drawQuiz(){
+ const {q,i}=Q;
+ if(i>=q.length){const miss=Object.values(Q.miss);app.innerHTML=`<div class="card"><h3>Quiz geschafft!</h3><div class="stars">${'★'.repeat(Math.round(Q.right/q.length*3))}${'☆'.repeat(3-Math.round(Q.right/q.length*3))}</div><p>${Q.right} von ${q.length} richtig.</p>
+  ${miss.length?`<p>Schau dir diese Regeln nochmal an:</p><div class="btns">${miss.map(t=>`<button class="btn alt" data-t="${t.id}">${esc(t.title)}</button>`).join('')}</div>`:'<p>Alles richtig – super!</p>'}
+  <div class="btns"><button class="btn" id="qa">Neues Quiz</button></div></div>`;
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go('thema-'+b.dataset.t));document.getElementById('qa').onclick=renderQuiz;return}
+ const x=q[i];
+ app.innerHTML=`<p><a href="#quiz" class="small" id="qx">← Beenden</a> <span class="small mute" style="float:right">${i+1} / ${q.length}</span></p>
+ <div class="card"><span class="pill">${esc(x.t.unit)}</span><p style="font-size:21px;font-weight:700;margin:.6em 0">${esc(x.q)}</p><div class="q"><div class="opts" style="flex-direction:column">${x.o.map((o,j)=>`<button data-o="${j}" style="text-align:left">${esc(o)}</button>`).join('')}</div></div><div id="qf"></div></div>`;
+ document.getElementById('qx').onclick=e=>{e.preventDefault();goHash('#quiz')};
+ let done=false;app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=+b.dataset.o===x.a;
+  b.classList.add(ok?'r':'w');if(!ok){app.querySelector(`[data-o="${x.a}"]`).classList.add('r');Q.miss[x.t.id]=x.t}else Q.right++;
+  const tp=S.topics[x.t.id]||(S.topics[x.t.id]={right:0,total:0});tp.total++;if(ok)tp.right++;touchDay();save();
+  const f=document.getElementById('qf');f.innerHTML=`<div class="fb ${ok?'good':'try'}"><p style="margin-top:0"><b>${ok?'Richtig!':'Nicht ganz.'}</b></p>${ok?'':'<p class="small"></p>'}<div class="btns"><button class="btn" id="qn">Weiter</button>${ok?'':`<button class="btn alt" id="qr">Regel ansehen</button>`}</div></div>`;
+  if(!ok){f.querySelector('.small').textContent='Regel: '+x.t.rule;document.getElementById('qr').onclick=()=>go('thema-'+x.t.id)}
+  const n=document.getElementById('qn');n.onclick=()=>{Q.i++;drawQuiz()};n.focus()})}
+
+// Erklären
+function renderTopics(){
+ const groups=[...new Set(TOPICS.map(t=>t.unit))];
+ app.innerHTML=`<h1>Erklär's mir!</h1><p class="mute">Such dir ein Thema aus. Du bekommst eine einfache Erklärung, Beispiele und einen Mini-Check.</p>
+ ${groups.map(g=>`<h3 style="margin-top:20px">${esc(g)}</h3>${TOPICS.filter(t=>t.unit===g).map(t=>`<button class="tile card" data-t="${t.id}"><b>${esc(t.title)}</b><span class="mute">${esc(t.short)}</span>${S.topics[t.id]?`<div class="bar" style="margin-top:8px"><i style="width:${topicPct(t.id)}%"></i></div>`:''}</button>`).join('')}`).join('')}`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go('thema-'+b.dataset.t))}
+
+function renderTopic(){
+ const t=TMAP[param];if(!t)return renderTopics();
+ const rel=DIALOGS.filter(d=>d.topic===t.id);
+ app.innerHTML=`<p><a href="#erklaeren" class="small">← Alle Themen</a></p><article class="topic"><span class="pill">${esc(t.unit)}</span><h2 style="margin-top:6px">${esc(t.title)}</h2><p class="mute">${esc(t.short)}</p>
+ <div class="card"><p style="margin-top:0">${esc(t.explain)}</p><div class="rule">${esc(t.rule)}</div>
+ <h3 style="margin-top:16px">Beispiele</h3><div class="ex">${t.ex.map((e,k)=>`<div>${esc(e[0])} <button class="say" data-ex="${k}">▶</button><span class="de">${esc(e[1])}</span></div>`).join('')}</div>
+ <h3>Aufpassen!</h3>${t.traps.map(x=>`<p class="trap">${esc(x)}</p>`).join('')}</div>
+ <div class="card"><h3>Mini-Check</h3><p class="small mute" style="margin-top:-6px">Tipp auf die richtige Antwort.</p><div id="qs">${t.check.map((q,k)=>`<div class="q" data-q="${k}"><b>${k+1}.</b> ${esc(q.q)}<div class="opts">${q.o.map((o,j)=>`<button data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="hint qf"></div></div>`).join('')}</div><div class="btns"><button class="btn alt" id="qagain">Nochmal</button><button class="btn" data-goquiz="1">Großes Quiz</button></div></div>
+ <div class="card ${sample?'':'hidden'}" id="askcard"><h3>Immer noch unklar?</h3><p class="mute small">Schreib, was du nicht verstehst – oder tipp einfach auf „Anders erklären“.</p>
+ <textarea id="askq" placeholder="z. B. Wann nehme ich who und wann which?"></textarea><div class="btns"><button class="btn sun" id="ask">Anders erklären</button></div><div id="ai"></div></div>
+ ${rel.length?`<div class="btns">${rel.map(d=>`<button class="btn" data-d="${d.id}">Üben: ${esc(d.title)}</button>`).join('')}</div>`:''}</article>`;
+ app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>speak(t.ex[+b.dataset.ex][0]));
+ document.getElementById('qagain').onclick=()=>{const y=scrollY;renderTopic();scrollTo(0,y)};app.querySelector('[data-goquiz]').onclick=()=>go('quiz');
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('dialog-'+b.dataset.d));
+ app.querySelectorAll('.q').forEach(qe=>{const q=t.check[+qe.dataset.q];let answered=false;
+  qe.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.o,ok=j===q.a;
+   b.classList.add(ok?'r':'w');if(!ok)qe.querySelector(`[data-o="${q.a}"]`).classList.add('r');
+   qe.querySelector('.qf').textContent=ok?'Richtig!':'Die richtige Antwort ist grün markiert.';
+   const tp=S.topics[t.id]||(S.topics[t.id]={right:0,total:0});tp.total++;if(ok)tp.right++;touchDay();save()})});
+ const ask=document.getElementById('ask');if(ask)ask.onclick=async()=>{
+  if(!sample)return;const q=document.getElementById('askq').value.trim(),out=document.getElementById('ai');
+  out.innerHTML='<div class="ai">Einen Moment …</div>';const box=out.firstChild;ask.disabled=true;
+  try{const r=await sample(`Du erklärst einem Kind (6. Klasse Gymnasium Bayern, Englisch Green Line 2) ein Grammatikthema. Er hat es noch nicht verstanden.
+Thema: ${t.title}. Regel: ${t.rule}
+${q?'Seine Frage: "'+q.slice(0,400)+'"':'Er möchte es einfach nochmal anders erklärt bekommen.'}
+Erkläre es auf Deutsch, kindgerecht, mit einem neuen Vergleich aus seinem Alltag (Schule, Fußball, Freunde, Urlaub in Florida). Gib 3 kurze englische Beispielsätze mit deutscher Übersetzung. Höchstens 150 Wörter. Kein Markdown, keine Sternchen, nur einfacher Text mit Absätzen.`,{modelTier:'quick',cache:false,onText:({text})=>{box.textContent=text}});
+   box.textContent=r.text}catch(e){box.textContent=e&&e.code==='rate_limited'?'Gerade zu viele Fragen. Versuch es in einer Minute nochmal.':'Das hat gerade nicht geklappt. Lies dir die Beispiele oben nochmal durch.'}
+  ask.disabled=false}}
+
+function renderProgress(){
+ const dDone=DIALOGS.filter(d=>dialogStars(d.id)>0).length;
+ app.innerHTML=`<h1>Dein Fortschritt</h1>
+ <div class="grid2" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="card"><b style="font-size:32px;font-family:Fredoka">${streak()}</b><div class="mute">Tage in Folge</div></div><div class="card"><b style="font-size:32px;font-family:Fredoka">${S.speaks}</b><div class="mute">Sätze geübt</div></div><div class="card"><b style="font-size:32px;font-family:Fredoka">${dDone}/${DIALOGS.length}</b><div class="mute">Gespräche geschafft</div></div><div class="card"><b style="font-size:32px;font-family:Fredoka">${known(allWords())}</b><div class="mute">Vokabeln sitzen</div></div></div>
+ <div class="card"><h3>Vokabeln</h3>${VSETS.map(v=>{const n=v.words.length,k=known(v.words);return`<div class="prow"><span>${esc(v.title)}<br><span class="small mute">${esc(v.unit)}</span></span><div class="bar"><i style="width:${Math.round(100*k/n)}%"></i></div><span>${k}/${n}</span></div>`}).join('')}<p class="small mute">Ein Wort „sitzt“, wenn du es mindestens dreimal hintereinander richtig hattest.</p></div>
+ <div class="card"><h3>Grammatik</h3>${TOPICS.map(t=>{const p=topicPct(t.id),x=S.topics[t.id];return`<div class="prow"><span>${esc(t.title)}<br><span class="small mute">${esc(t.unit)}</span></span><div class="bar"><i style="width:${p}%"></i></div><span>${x?p+' %':'–'}</span></div>`}).join('')}
+ <p class="small mute">Prozent = richtige Antworten in Mini-Checks und Gesprächen. Ab 3 richtigen und 70 % gibt es einen Stempel.</p></div>
+ <p class="small mute">${docRef?'Dein Fortschritt wird in deinem Claude-Konto gespeichert und ist auf Handy und Tablet gleich.':'Dein Fortschritt wird nur auf diesem Gerät gespeichert.'}</p>
+ <div class="card"><h3>Sicherung</h3><p class="small mute">Speichere deinen Fortschritt als Datei, z. B. um ihn auf ein anderes Gerät zu übertragen. Beim Laden wird der Stand auf diesem Gerät ersetzt.</p>
+ <div class="btns"><button class="btn alt" id="bkout">Sicherung speichern</button><button class="btn alt" id="bkin">Sicherung laden</button><input type="file" id="bkfile" accept="application/json,.json" class="hidden"></div><p class="small" id="bkmsg"></p></div>`;
+ const bm=document.getElementById('bkmsg');
+ document.getElementById('bkout').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='englisch-fortschritt-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);bm.textContent='Datei gespeichert.'};
+ const bf=document.getElementById('bkfile');document.getElementById('bkin').onclick=()=>bf.click();
+ bf.onchange=()=>{const f=bf.files[0];if(!f)return;f.text().then(t=>{const r=JSON.parse(t);if(!r||r.v!==1||typeof r.topics!=='object')throw 0;S=Object.assign({v:1,updated:0,topics:{},dialogs:{},days:[],speaks:0,vocab:{},own:[]},r);save();route()}).catch(()=>{bm.textContent='Diese Datei passt nicht.'})}}
+
+// ---------- Mikrofon im Browser (Web Speech API) ----------
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let rec=null,onS=()=>{},onP=()=>{},onF=()=>{};
+ const msg=t=>{const l=document.getElementById('live');if(l)l.textContent=t};
+ return{onState(f){onS=f},onPartial(f){onP=f},onFinal(f){onF=f},
+  start(){return new Promise((res,rej)=>{let started=false;try{
+   rec=new SR();rec.lang='en-GB';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   rec.onstart=()=>{started=true;onS({state:'listening'});res()};
+   rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(part)onP({text:part});if(fin){onP({text:''});onF({text:fin.trim()})}};
+   rec.onerror=ev=>{const c=(ev.error==='not-allowed'||ev.error==='service-not-allowed')?'not_granted':ev.error;if(!started){rej({code:c});return}
+    if(c==='not_granted')msg('Mikrofon nicht erlaubt – du kannst die Antwort eintippen.');else if(c==='no-speech')msg('Ich habe nichts gehört. Tipp nochmal und sprich.');else if(c!=='aborted')msg('Mikrofon ging gerade nicht. Versuch es nochmal oder tippe.')};
+   rec.onend=()=>{onS({state:'idle'});if(!started)rej({code:'failed'})};
+   rec.start()}catch(e){rej(e)}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+
+// ---------- Offline (Service Worker) ----------
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- Start ----------
+const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+renderStreak();route();
+(async()=>{
+ try{const [_db,_user]=await Promise.all([use('db'),use('user')]);
+  if(_db&&_user){const id=await _user.id();if(id){db=_db;docRef=db.collection('data/users/'+id).doc('progress');
+   const snap=await docRef.get();const r=snap.exists?snap.data():null;
+   if(r&&r.v===1&&(r.updated||0)>(S.updated||0)){S=JSON.parse(JSON.stringify(r));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderStreak();if(['start','fortschritt','vokabeln','erklaeren','sprechen'].includes(view))route()}
+   dbReady=true;if(!r||(S.updated||0)>(r.updated||0))save();
+   if(view==='fortschritt')route()}}}catch(e){}
+})();
+use('dictation').then(d=>d||webDict()).then(d=>{if(!d)return;dict=d;d.onState(({state})=>setMic(state==='listening'));
+ d.onPartial(({text})=>{const l=document.getElementById('live');if(l)l.textContent=text});
+ d.onFinal(({text})=>{const a=document.getElementById('ans'),l=document.getElementById('live');if(a)a.value=(a.value?a.value.trim()+' ':'')+text;if(l)l.textContent=''});
+ const m=document.getElementById('mic');if(m&&!m.dataset.off)m.classList.remove('hidden')}).catch(()=>{});
+use('tts').then(t=>{if(t){tts=t;if(view==='sprechen')drawVoice()}}).catch(()=>{});
+use('sample').then(s=>{if(s){sample=s;const c=document.getElementById('askcard');if(c)c.classList.remove('hidden')}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
