@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder Änderung an der App VERSION erhöhen.
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'englisch-' + VERSION;
 const FILES = [
   './', 'index.html', 'fonts.css', 'manifest.webmanifest',
